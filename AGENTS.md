@@ -46,6 +46,7 @@ If the requested task conflicts with a documented decision, stop and explain the
 - Keep public APIs small. Prefer private implementation details until a stable need for public exposure exists.
 - Use meaningful names and document non-obvious behavior.
 - Keep formatting idiomatic and run `cargo fmt`.
+- Run `cargo clippy --all-targets --all-features -- -D warnings` and resolve warnings rather than suppressing them without justification.
 
 ## 5. Linux metrics correctness
 
@@ -90,7 +91,10 @@ For each change:
 1. Add or update unit tests for parsing, calculations, and domain behavior.
 2. Add integration tests for platform behavior when practical.
 3. Include edge cases: missing files, malformed values, counter resets, zero elapsed time, process exit, permission errors, and unsupported metrics as relevant.
-4. Run formatting, tests, and Clippy for the affected workspace/package.
+4. Run the following checks for the affected workspace/package:
+   - `cargo fmt --all -- --check`
+   - `cargo clippy --all-targets --all-features -- -D warnings`
+   - `cargo test --all-targets`
 5. Report exact commands and whether each passed, failed, or was not run.
 6. Do not weaken or delete tests merely to make a change pass.
 7. Avoid tests that depend on the developer's machine-specific process list or exact hardware.
