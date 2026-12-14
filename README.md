@@ -27,15 +27,29 @@ Orbit is intended to be:
 
 ### Orbit CLI — first deliverable
 
-The initial CLI will provide commands for:
+The initial CLI contract defines a small, read-only command set:
 
-- System overview: CPU, memory, swap, uptime, and load average.
-- CPU details and per-core usage where supported.
-- Memory and swap details.
-- Process listing, sorting, filtering, and inspection.
-- Clear explanations when a metric is unavailable or permission-restricted.
+```bash
+orbit --help
+orbit --version
 
-The exact command interface will be finalized during the CLI foundation milestone.
+orbit system
+orbit cpu
+orbit memory
+
+orbit processes [OPTIONS]
+orbit process inspect <PID>
+```
+
+- `orbit system`: system overview with CPU, memory, swap, uptime, and load average.
+- `orbit cpu`: CPU utilization, logical CPU count, and per-core usage where supported.
+- `orbit memory`: RAM and swap details with explicit units.
+- `orbit processes`: process listing. Supports `--sort memory|pid`, `--limit <N>`, and `--name <TEXT>`; defaults to memory order and 20 rows.
+- `orbit process inspect <PID>`: read-only details for one process.
+
+Unavailable, unsupported, and permission-restricted metrics are reported explicitly, never as zero.
+
+The authoritative interface specification — including defaults, validation, human-readable output rules, metric availability behavior, and exit codes — is [`docs/CLI_CONTRACT.md`](docs/CLI_CONTRACT.md).
 
 ### Future modules
 
@@ -58,7 +72,7 @@ These are later extensions, not requirements for the first CLI milestone:
 
 ## Development status
 
-The project is being built incrementally. Do not assume that planned features already exist. See [`Orbit_CLI_Roadmap.md`](Orbit_CLI_Roadmap.md) for the implementation sequence and [`PRODUCT.md`](docs/PRODUCT.md) for scope.
+The project is being built incrementally. Do not assume that planned features already exist. See [`Orbit_CLI_Roadmap.md`](Orbit_CLI_Roadmap.md) for the implementation sequence and [`docs/PRODUCT.md`](docs/PRODUCT.md) for scope.
 
 ## Development environment
 

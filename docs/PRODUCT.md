@@ -55,7 +55,7 @@ The first CLI release should focus on:
 - Inspection of a process by PID.
 - Helpful errors and documented metric semantics.
 
-The exact command names and output contract are finalized during implementation.
+The initial command interface is limited to `orbit system`, `orbit cpu`, `orbit memory`, `orbit processes`, and `orbit process inspect <PID>`. Command options, defaults, validation, output rules, and exit codes are specified in [`CLI_CONTRACT.md`](CLI_CONTRACT.md).
 
 ## 6. Non-goals for the first release
 
