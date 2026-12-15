@@ -430,7 +430,7 @@ RSS:           512.0 MiB
 
 ## 11. Non-goals for this contract
 
-The following are explicitly out of scope and must not be added as part of this contract:
+The following are explicitly out of scope for this contract (not for the project as a whole) and must not be added under it:
 
 - JSON or any machine-readable output.
 - Continuous monitoring or watch mode.
@@ -444,7 +444,7 @@ The following are explicitly out of scope and must not be added as part of this 
 - Environment-variable or command-line-argument display by default.
 - Aliases, configuration files, persistent history, telemetry, and network access.
 
-These items may be considered in later milestones and require their own approved specification.
+These exclusions are scope boundaries, not permanent prohibitions. Later milestones may add features or dependencies through their own approved decisions. In particular, the CLI parser and its dependency are selected in [D-007](DECISIONS.md); this contract constrains only the CLI's observable behavior, not its internal parser implementation.
 
 ## 12. Deferred questions
 

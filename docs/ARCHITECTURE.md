@@ -214,10 +214,10 @@ Before adding a dependency, document why it is needed now and whether an existin
 
 ## 12. Open architecture questions
 
-These are intentionally unresolved until evidence is available:
+The CLI parser question is resolved by [D-007](DECISIONS.md). The remaining questions are intentionally unresolved until evidence is available:
 
 - Single crate or multi-crate workspace?
-- Which CLI parsing and output dependencies provide enough value?
+- Which output formatting dependency provides enough value, if any?
 - Use a system-information crate, custom Linux parsing, or a measured combination?
 - How should JSON output represent unavailable values and errors?
 - What sampling interval is appropriate for each metric?
