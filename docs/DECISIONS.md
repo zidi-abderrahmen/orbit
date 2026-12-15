@@ -82,7 +82,38 @@ A proposal is not an accepted decision. Do not add an item here until the mainta
   - Roadmap examples that conflict with the contract are superseded, not rewritten.
 - **References:** Issue #4; [`CLI_CONTRACT.md`](CLI_CONTRACT.md).
 
+## D-007 — Use Clap's derive API for CLI argument parsing
+
+- **Status:** Accepted
+- **Date:** 2026-12-15
+- **Context:** M1 needs a parser for the command interface in `CLI_CONTRACT.md`. The parser must model nested subcommands, validate options and PIDs, generate help and version output, write usage errors to stderr with exit code `2`, and be testable without exiting the process. Orbit has no dependencies today and its only Rust-version constraint is the edition 2024 requirement.
+- **Decision:** Adopt `clap` 4.6.x with the derive API and this minimal feature set: `clap = { version = "4.6", default-features = false, features = ["std", "derive", "help", "usage", "error-context"] }`. Declare only the commands and options approved in [`CLI_CONTRACT.md`](CLI_CONTRACT.md), using enums and `value_parser`/`ValueEnum` for typed validation. Disable Clap defaults that are outside the contract: the implicit `help` subcommand and the `-h`/`-V` short aliases, exposing only the documented `--help` and `--version`. Do not enable `color`, `suggestions`, `wrap_help`, `env`, `unicode`, `string`, `cargo`, `debug`, `deprecated`, or unstable features.
+- **Alternatives considered:**
+  - **Clap builder API:** Same parser runtime and contract behavior, but a static command tree would be built imperatively and values read through string-keyed matches. More boilerplate and more opportunity for help/parsing drift; no functional gain for this fixed command set.
+  - **Standard-library parser:** Removes the dependency, but requires implementing subcommand dispatch, option/value parsing, duplicate detection, validation messages, usage/help/version output, and exit mapping. That is more code and more risk than the contract warrants, and it would grow with later milestones.
+- **Consequences:**
+  - When implemented, `Cargo.toml` gains one direct dependency and `Cargo.lock` records the resolved graph. This is allowed by D-005 because the need is concrete; it is not a precedent for speculative dependencies.
+  - Clap 4.6.10 (verified current stable) declares Rust 1.85 and edition 2024 for `clap`, `clap_builder`, and `clap_derive`. This matches the edition-2024 floor; no edition or MSRV change is proposed. Re-check the declared `rust-version` before updating Clap.
+  - Clap's `Error::exit_code()` returns `0` for help/version on stdout and `2` for usage errors on stderr, matching the contract. Runtime and collection failures remain Orbit's responsibility and map to exit `1`.
+  - `ArgAction::Set` rejects repeated `--sort`, `--limit`, and `--name` as usage errors, matching the contract.
+  - `clap_derive` adds build-time proc-macro dependencies (`proc-macro2`, `quote`, `syn`, `heck`). Normal dependencies are `clap_builder`, `anstyle`, and `clap_lex`; there is no async runtime, network access, or system library dependency. Omitting `color` avoids `anstream`; omitting `suggestions` avoids `strsim`; omitting `wrap_help` avoids `terminal_size`.
+  - Parser unit tests must use `try_parse_from` and assert parsed values plus `ErrorKind`/`exit_code`; tests must not call process-exiting helpers.
+  - Help and error text is plain until a separate color decision; Orbit's report coloring remains independent of the parser.
+- **References:**
+  - Issue #5 (M1 — Select and Approve the CLI Argument Parser)
+  - [`CLI_CONTRACT.md`](CLI_CONTRACT.md)
+  - [Clap on crates.io](https://crates.io/crates/clap?utm_source=chatgpt.com)
+  - [Clap on GitHub](https://github.com/clap-rs/clap?utm_source=chatgpt.com)
+  - [Clap documentation](https://docs.rs/clap/latest/clap/?utm_source=chatgpt.com)
+  - Clap source for `Error::exit_code`, `ArgAction::Set`, and `disable_help_subcommand`
+
 ---
+
+## Resolved questions
+
+| ID | Question | Resolution |
+|---|---|---|
+| P-001 | Which CLI parser should be used? | Resolved by D-007: Clap 4.6 derive API. |
 
 ## Proposed decisions / questions to resolve later
 
@@ -90,7 +121,6 @@ These are not approved implementation choices.
 
 | ID | Question | Resolve when |
 |---|---|---|
-| P-001 | Which CLI parser should be used? | When command structure is implemented. |
 | P-002 | Should output formatting use a table crate or a small custom renderer? | When the first human-readable output is implemented. |
 | P-003 | Should system metrics use a helper crate, custom Linux parsers, or a combination? | Before the Linux collector implementation. |
 | P-004 | Single crate or workspace? | During Milestone 0, based on actual boundaries. |
